@@ -3,7 +3,7 @@
 A mobile-first incremental space economy, inspired by Gazillionaire and the supplied ASTRA design. Native JavaScript modules; no package installation needed.
 
 - **Play locally:** `node server.mjs`, then http://localhost:4173.
-- **Tests:** `node --test` (15 incremental engine checks plus 5 original prototype checks).
+- **Tests:** `node --test` (economy, traffic settlement, and original prototype checks).
 - **Balance simulation:** `node balance-sim.mjs`.
 - **Build:** `node build.mjs` creates the static `dist/` output for Sites.
 
@@ -11,6 +11,8 @@ Tap Dispatch to fund your first ships, then hire autopilots to earn automaticall
 
 The original turn-based prototype is preserved at `/classic/`. Its device-local save is separate from the incremental game's save. The new edition removes debt and turn limits to support relaxed idle play.
 
-`idle-engine.js` owns the economy and save validation. `app.js` owns the UI and persistence. `style.css` and `mobile.css` define layout and touch readability. `GAME_DESIGN.md` records progression rules, simulated pacing, and remaining real-device playtesting needs. The PWA shell requires one successful online visit before offline play. Saves are local to each browser/origin; export/import moves them between devices.
+`idle-engine.js` owns the economy and save validation. `console-app.js` owns the dense console UI and persistence. `console.css` defines responsive tables. `traffic.js` projects actual running delivery cycles onto the selectable solar logistics schematic. Settlements drive the transaction tape and local flashes; docked fleets produce no traffic. Large fleets group into up to 24 markers per route, accounting for every ship. `GAME_DESIGN.md` records progression rules, simulated pacing, and remaining real-device playtesting needs. The PWA shell requires one successful online visit before offline play. Saves are local to each browser/origin; export/import moves them between devices.
 
 MIT licensed. No ads, trackers, purchases, or third-party runtime dependencies.
+
+The console includes bulk purchases, marginal production, payback, and a transaction tape. On phones, swipe the fleet table horizontally for all columns. Keyboard: Space dispatches, 1-5 selects routes, B buys, L launches, A hires, F activates frenzy. Motion and flashes can be disabled separately in Setup.

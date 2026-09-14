@@ -73,12 +73,12 @@ export function researchCost(s,id){const r=RESEARCH.find(r=>r.id===id);return r?
 export function research(s,id){const r=RESEARCH.find(r=>r.id===id);if(!r||s.research[id]>=r.max||s.cash<researchCost(s,id))return false;s.cash-=researchCost(s,id);s.research[id]++;return true}
 export function offlineCap(s){return (4+s.legacy.offline*2+(s.faction==='data'?2:0))*3600}
 export function advance(s,now=Date.now()){
- if(!Number.isFinite(now)||now<=s.lastSeen)return {seconds:0,earned:0,capped:false};
+ if(!Number.isFinite(now)||now<=s.lastSeen)return {seconds:0,earned:0,capped:false,deliveries:[]};
  const raw=(now-s.lastSeen)/1000,seconds=Math.min(raw,offlineCap(s)),end=s.lastSeen+seconds*1000;
  const boostSeconds=Math.max(0,(Math.min(end,s.boostUntil)-s.lastSeen)/1000);const effective=seconds+boostSeconds*2;
- const before=s.cash;
- s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);if(r.auto){grant(s,cycles*payout(s,i));r.progress=Math.max(0,progress-cycles)}else if(cycles>0){grant(s,payout(s,i));r.progress=0;r.running=false}else r.progress=progress});
- s.lastSeen=now;return {seconds,earned:s.cash-before,capped:raw>seconds};
+ const before=s.cash,deliveries=[];
+ s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);const settled=r.auto?cycles:Math.min(1,cycles);if(settled>0){const prior=s.cash;grant(s,settled*payout(s,i));deliveries.push({route:i,cycles:settled,ships:settled*r.count,credits:s.cash-prior,at:now})}if(r.auto)r.progress=Math.max(0,progress-cycles);else if(cycles>0){r.progress=0;r.running=false}else r.progress=progress});
+ s.lastSeen=now;return {seconds,earned:s.cash-before,capped:raw>seconds,deliveries};
 }
 export function boost(s,now=Date.now()){if(now<s.boostReadyAt)return false;advance(s,now);s.boostUntil=now+30000;s.boostReadyAt=now+300000;return true}
 export function contractProgress(s,c){if(c.type==='taps')return s.taps;if(c.type==='earned')return s.earned;if(c.type==='managers')return s.routes.filter(r=>r.auto).length;return s.routes[ROUTES.findIndex(r=>r.id===c.type)].count}
