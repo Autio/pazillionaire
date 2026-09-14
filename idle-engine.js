@@ -1,3 +1,4 @@
+import {BUSINESSES} from './flavor.js';
 // All economy mutations live here. The browser is only a view of this state.
 export const SAVE_KEY = 'pazillionaire.idle.v1';
 export const ROUTES = [
@@ -6,31 +7,31 @@ export const ROUTES = [
   { id:'ceres', name:'Belt extractors', place:'CERES STATION', cargo:'Rare metals', glyph:'⬡', color:'#dcc0ff', base:2400, income:18.6, time:10, manager:18000, unlock:8000 },
   { id:'psyche', name:'Psyche foundries', place:'PSYCHE 16', cargo:'Compute cores', glyph:'❖', color:'#8edee7', base:35000, income:144, time:15, manager:210000, unlock:100000 },
   { id:'titan', name:'Titan refineries', place:'SATURN ORBIT', cargo:'Hydrocarbons', glyph:'◉', color:'#ffcf78', base:500000, income:1020, time:20, manager:2400000, unlock:1400000 },
-];
+].map(route=>({...route,...BUSINESSES[route.id]}));
 export const MILESTONES = [10,25,50,100,200,400];
 export const RESEARCH = [
- {id:'logistics',name:'Predictive logistics',description:'All fleet income ×2 per level.',base:600,growth:9,max:8,glyph:'↗'},
- {id:'dispatch',name:'Quantum dispatch',description:'+25% manual dispatch income per level.',base:250,growth:7,max:8,glyph:'ϟ'},
- {id:'engines',name:'Foldspace engines',description:'Delivery cycles 15% faster per level.',base:3000,growth:10,max:5,glyph:'»'},
+ {id:'logistics',name:'Weaponized paperwork',description:'All fleet income ×2 per level.',base:600,growth:9,max:8,glyph:'↗'},
+ {id:'dispatch',name:'Aggressive doorbells',description:'+25% manual dispatch income per level.',base:250,growth:7,max:8,glyph:'ϟ'},
+ {id:'engines',name:'Questionable physics',description:'Delivery cycles 15% faster per level.',base:3000,growth:10,max:5,glyph:'»'},
 ];
 export const LEGACY = [
- {id:'trade',name:'Market intuition',description:'+25% fleet income per level.',base:1,max:20,glyph:'↗'},
- {id:'offline',name:'Deep-sleep servers',description:'+2 hours offline earnings per level.',base:1,max:8,glyph:'◷'},
- {id:'seed',name:'Angel capital',description:'Start each empire with 10× more credits per level.',base:2,max:5,glyph:'✧'},
+ {id:'trade',name:'Offshore wormholes',description:'+25% fleet income per level.',base:1,max:20,glyph:'↗'},
+ {id:'offline',name:'Union-approved naps',description:'+2 hours offline earnings per level.',base:1,max:8,glyph:'◷'},
+ {id:'seed',name:'Suspicious inheritance',description:'Start each empire with 10× more credits per level.',base:2,max:5,glyph:'✧'},
 ];
 export const CONTRACTS = [
- {name:'First delivery',detail:'Make 5 manual dispatches.',type:'taps',target:5,reward:25},
- {name:'Small fleet. Big plans.',detail:'Own 10 lunar couriers.',type:'luna',target:10,reward:80},
- {name:'Let the bots handle it',detail:'Automate your first route.',type:'managers',target:1,reward:100},
- {name:'A second address',detail:'Open the Martian chipworks.',type:'mars',target:1,reward:300},
- {name:'The first ten thousand',detail:'Earn 10,000 credits this empire.',type:'earned',target:10000,reward:1000},
- {name:'Mining your own business',detail:'Open the Belt extractors.',type:'ceres',target:1,reward:3000},
- {name:'Entirely self-employed',detail:'Automate 3 trade routes.',type:'managers',target:3,reward:10000},
- {name:'Industrial intelligence',detail:'Open the Psyche foundries.',type:'psyche',target:1,reward:30000},
- {name:'One very large number',detail:'Earn 1 million credits this empire.',type:'earned',target:1000000,reward:100000},
- {name:'The outer system',detail:'Open the Titan refineries.',type:'titan',target:1,reward:250000},
- {name:'An empire without you',detail:'Automate every trade route.',type:'managers',target:5,reward:500000},
- {name:'Ready for a new beginning',detail:'Earn 100 million credits this empire.',type:'earned',target:100000000,reward:2000000},
+ {name:'Cheese me, please',detail:'Make 5 manual dispatches.',type:'taps',target:5,reward:25},
+ {name:'Ten ships. One parking space.',detail:'Own 10 Mooncheese Express ships.',type:'luna',target:10,reward:80},
+ {name:'Management by blinking',detail:'Automate your first route.',type:'managers',target:1,reward:100},
+ {name:'Toast of the red planet',detail:'Open Mars Needs Toasters.',type:'mars',target:1,reward:300},
+ {name:'Your accountant made a noise',detail:'Earn 10,000 credits this empire.',type:'earned',target:10000,reward:1000},
+ {name:'A perfectly legal snack ring',detail:'Open the Ceres Snack Cartel.',type:'ceres',target:1,reward:3000},
+ {name:'Middle management multiplies',detail:'Automate 3 trade routes.',type:'managers',target:3,reward:10000},
+ {name:'A very predictable purchase',detail:'Open Psychic & Sons.',type:'psyche',target:1,reward:30000},
+ {name:'Six zeroes. No supervision.',detail:'Earn 1 million credits this empire.',type:'earned',target:1000000,reward:100000},
+ {name:'Who bottled that?',detail:'Open Titan Gas & Giggles.',type:'titan',target:1,reward:250000},
+ {name:'The staff runs the asylum',detail:'Automate every trade route.',type:'managers',target:5,reward:500000},
+ {name:'Too big to explain',detail:'Earn 100 million credits this empire.',type:'earned',target:100000000,reward:2000000},
 ];
 export const FACTIONS = [
  {id:'logistics',name:'BezosPrime',description:'Fleet purchases cost 10% less.',glyph:'▦'},

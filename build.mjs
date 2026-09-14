@@ -1,6 +1,6 @@
 import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
-const files=['index.html','app.js','idle-engine.js','style.css','mobile.css','manifest.webmanifest','sw.js','icon.svg','icon-192.png','icon-512.png','classic'];
+const files=['index.html','app.js','idle-engine.js','style.css','mobile.css','zany.css','flavor.js','assets','manifest.webmanifest','sw.js','icon.svg','icon-192.png','icon-512.png','classic'];
 for(const file of ['app.js','idle-engine.js','sw.js'])execFileSync(process.execPath,['--check',file]);
 await mkdir('dist',{recursive:true});
 for(const file of files)await cp(file,`dist/${file}`,{recursive:true});

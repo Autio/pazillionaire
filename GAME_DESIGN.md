@@ -25,3 +25,8 @@ Future playtesting should assess first-session clarity, whether each purchase fe
 The incremental game uses a separate, validated device-local save key. It autosaves every four seconds and on significant purchases or page backgrounding, with a backup snapshot. A Web Lock prevents concurrent tabs from modifying the same save on supporting browsers. Import/export is explicit; imported saves require confirmation. The original prototype and save key remain available at `/classic/`.
 
 The PWA caches the game shell for offline use after its first online visit. Saves do not sync automatically across origins, browsers, devices, or installations; export/import transfers progress. Install and browser-specific vibration behavior still need real-device validation.
+
+
+## Space-comedy polish
+
+The mobile edition now includes original comic-style Merv artwork, 16 player-advanced SpaceWire bulletins, five absurd businesses with named autopilots, and context-sensitive flavor receipts. Palette, outlines, lettering, and button feedback carry a colorful space-comedy direction. Economy coefficients, save identifiers, progression thresholds, and contract rewards are unchanged. The portrait is an original generated asset. Narrative text never silently changes production.
