@@ -16,3 +16,5 @@ The original turn-based prototype is preserved at `/classic/`. Its device-local 
 MIT licensed. No ads, trackers, purchases, or third-party runtime dependencies.
 
 The console includes bulk purchases, marginal production, payback, and a transaction tape. On phones, swipe the fleet table horizontally for all columns. Keyboard: Space dispatches, 1-5 selects routes, B buys, L launches, A hires, F activates frenzy. Motion and flashes can be disabled separately in Setup.
+
+Published game: https://autio.github.io/pazillionaire/ . To move a save from the previous Sites address, use Setup > Export Save there, then Setup > Import Save at the GitHub address. Browser saves are origin-specific.
