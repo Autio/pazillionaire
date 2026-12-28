@@ -148,3 +148,24 @@
  .chart-panel .map-foot strong{line-height:1.4}
  .accounts:not(.expanded) .fleet-table :is(td,th){height:42px}
 }
+
+.chart-panel{--accent:#8bd5ff}
+.chart-panel:is([data-era="4"],[data-era="5"],[data-era="6"],[data-era="7"]){--accent:#ffcf64;border-color:#976535}
+.chart-panel:is([data-era="5"],[data-era="6"],[data-era="7"]) .panel-head{background:#392818}
+.chart-panel .era-button{background:none;border:0;color:var(--accent);font:bold 12px Arial,sans-serif;text-transform:uppercase;padding:0 2px}
+.era-line{height:2px;background:linear-gradient(to right,var(--accent) var(--built),#1e2d38 var(--built))}
+.landmark{padding:9px 0;border-top:1px solid #334956}
+.landmark strong{float:right;color:#9ebaca}
+.landmark small{font-size:12px;margin-top:3px}
+.landmark.built{color:#ffd27e}
+.landmark.built strong{color:#a7f68b}
+@media(max-width:359px){.chart-panel .era-button{font-size:10px}.chart-panel .panel-head>span{font-size:10px}}
+
+.capital .masthead{background:linear-gradient(100deg,#4e2f15,transparent 75%);border-color:#ffbe47}
+.capital .masthead>b{color:#ffebac;text-shadow:1px 2px #ad5b13,0 0 12px #f6a62270}
+.capital .masthead>b:before{content:'♛';color:#ffbe47}
+.capital .statusbar{border-color:#86572a}
+.capital .route-strip button{text-shadow:0 1px 3px #010817,0 0 6px #010817}
+.capital .chart-panel .map-foot{background:#251d19}
+@keyframes unveil{0%{box-shadow:0 0 16px #ffd26b;border-color:#fff1b7}100%{box-shadow:0 0 0 transparent}}
+html[data-flashes=on] .inauguration{animation:unveil 1.5s ease-out}
