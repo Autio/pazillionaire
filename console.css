@@ -3,3 +3,38 @@
 @media(min-width:1450px){.operations{grid-template-columns:minmax(0,1fr) 340px}.fleet-table{font-size:12px}.fleet-table tbody td,.fleet-table tbody th{height:57px}.row-name>span{font-size:12px}.row-name small{font-size:10px}.map-scene{max-height:380px}.map-viewport{max-height:380px}.compact-table{font-size:11px}.compact-table th small{font-size:10px}}
 @media(max-width:1150px){.operations{grid-template-columns:minmax(0,1fr) 280px}.console{padding:0 8px 42px}.command-hint{display:none}.stat>strong{font-size:17px}.stat{padding:7px 9px}.stat>span{font-size:8px}.masthead .edition{display:none}.fleet-table{min-width:850px}.fleet-table th:first-child{min-width:180px;max-width:190px}.route-strip{top:34px}.map-scene{min-width:650px}.side-stack .contracts .contract-progress{display:none}.map-foot{font-size:8px}}
 @media(max-width:760px){:root{font-size:12px}.console{padding:0 6px calc(44px + env(safe-area-inset-bottom))}.masthead{height:39px;gap:8px}.masthead>b{font-size:13px;letter-spacing:1px}.masthead>b>span{display:none}.masthead>button{min-height:32px;font-size:10px}.statusbar{grid-template-columns:repeat(3,1fr);margin:6px 0}.stat{padding:5px 7px;border-bottom:1px solid var(--edge)}.stat:nth-child(3){border-right:0}.stat:nth-child(n+4){border-bottom:0}.stat>span{font-size:8px;letter-spacing:.3px}.stat>strong{font-size:16px}.commandbar{display:grid;grid-template-columns:1.1fr .9fr;gap:4px;margin-bottom:6px}.commandbar button{min-height:38px;font-size:10px;padding:5px 7px;gap:6px}.commandbar kbd{display:none}.commandbar #boost-button{min-width:0;font-size:9px}.commandbar #boost-time{font-size:9px}.commandbar #map-toggle{font-size:10px}.tabs{gap:1px;justify-content:stretch;overflow-x:auto;margin-bottom:6px}.tabs button{min-height:38px;flex:1;padding:5px 6px;font-size:9px;letter-spacing:0}.tabs b{font-size:8px;padding:0 3px;margin-left:2px}.operations{display:flex;flex-direction:column;gap:6px}.main-stack,.side-stack{display:contents}.chart-panel{order:0;width:100%}.inspector{order:1;width:100%}.main-stack>.panel:not(.chart-panel):not(.ledger-panel){order:2;width:100%}.side-stack>.panel:not(.inspector){order:3;width:100%}.ledger-panel{order:4;width:100%}.panel-head{min-height:30px;padding:4px 6px;flex-wrap:wrap}.panel-head h2{font-size:10px}.panel-head>span{font-size:8px}.route-strip{top:37px;left:5px;gap:2px}.route-strip button{min-width:45px;min-height:32px;font-size:9px;padding:3px 5px}.map-scene{min-width:680px;height:249px}.map-viewport{height:250px}.map-hub{min-height:44px;min-width:64px;font-size:10px}.map-coordinate{font-size:8px}.map-foot{font-size:9px;line-height:1.45;gap:2px}.inspector-name{padding:7px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.inspector-name>b{font-size:12px}.inspector-name small{font-size:10px;margin:0}.route-facts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:4px 7px}.route-facts>div{font-size:10px;flex-direction:column;gap:0;padding:3px 0}.route-facts>div:first-child{display:none}.route-facts dd{max-width:none;text-align:left;white-space:nowrap;font-size:11px}.route-facts dt{font-size:9px}.inspector-actions{padding:5px 7px 0}.inspector-actions button{min-height:40px;font-size:11px!important}.afford-line{font-size:10px;padding:4px 7px}.hire-wide{min-height:36px;font-size:11px;margin-bottom:7px}.manager-line{font-size:10px}.fleet-table{min-width:840px}.fleet-table th:first-child{min-width:162px;max-width:172px}.fleet-table thead th{font-size:9px;padding:5px}.fleet-table tbody td,.fleet-table tbody th{padding:4px 5px;height:52px}.row-name{min-height:42px;gap:5px}.row-name>b{font-size:9px;width:23px}.row-name>span{font-size:10px}.row-name small{font-size:9px;max-width:126px}.buy-cell,.cycle-button,.hire-cell{min-height:36px}.buy-mode{gap:3px}.buy-mode button{min-height:34px;padding:3px 6px;font-size:10px}.table-note{font-size:9px;line-height:1.5}.mobile-hint{display:inline;color:var(--gold)}.compact-table th{padding:7px;font-size:11px}.compact-table th small{font-size:10px}.compact-table td button{min-height:38px;font-size:11px}.side-stack .contracts .contract-progress{display:table-cell;font-size:9px}.tape{font-size:10px}.tape td{padding:5px}.tape td:nth-child(3){white-space:normal;min-width:120px}.tape td:nth-child(2){font-size:8px}.ledger-scroll{max-height:160px}.ticker{padding:3px 6px calc(3px + env(safe-area-inset-bottom));gap:5px;font-size:10px}.ticker img{width:24px;height:24px}.ticker>b{display:none}.ticker button{min-height:30px;min-width:30px}.ticker #save-state{font-size:8px;max-width:54px;white-space:normal;padding-left:5px}.empire-grid{grid-template-columns:1fr 1fr}.single-view{width:100%}.single-view .compact-table th{padding:8px;font-size:11px}.single-view .compact-table button{min-height:40px;font-size:11px;padding:5px 7px}.single-view .compact-table small{font-size:10px}.prestige-action{gap:10px;font-size:11px}.prestige-action button{min-height:40px;font-size:10px}dialog{font-size:12px;padding:12px}dialog button{min-height:40px}.setting{min-height:44px}.setting input{width:25px;height:25px}#feedback{right:8px;bottom:calc(42px + env(safe-area-inset-bottom));font-size:11px}.empty-tape{white-space:normal}}
+
+/* Freight exchange: enamel route board and printed waybills */
+:root{--bg:#101317;--panel:#191e23;--edge:#42484c;--text:#eee9d9;--muted:#a3b3ba;--gold:#ffbf52;--green:#b7eb8e}
+.masthead{height:46px;border-bottom:3px double #937244}
+.masthead>b{font:italic 1000 27px/1 Impact,'Arial Black',sans-serif;letter-spacing:-1.3px;color:#ffca58;text-shadow:2px 2px #98391d;text-transform:uppercase}
+.masthead>b:before{content:'»';margin-right:5px;color:#ff7041}
+.stat>span,.panel-head>span,.tabs button{color:#afbdc1}
+.stat>strong{font-weight:bold}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent}
+.tabs button[aria-current]{background:none;border-color:#ffc458;color:#ffc458}
+.panel-head{background:#282f34;border-bottom:1px solid #525959}
+.panel-head h2{color:#efe9d7;font:bold 12px Arial,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+#freight{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f1ddac;color:#302419;border-left:6px solid #e65d29;margin-bottom:8px;padding:5px 9px;font-weight:bold}
+#freight strong{text-transform:uppercase}
+#freight button{background:#302b24;color:#fff4db;border:0;padding:5px 10px}
+#freight button b{color:#bcf598}
+#freight small{margin-left:auto;font-weight:normal;font-size:11px}
+#freight progress{accent-color:#ab4015;flex:1;min-width:40px;max-width:250px}
+.map-scene{background:radial-gradient(ellipse at 11% 56%,#ff962923,transparent 21%),radial-gradient(circle,#829ba585 .7px,transparent 1px) 0 0/79px 71px,radial-gradient(circle,#bfccd354 .7px,transparent 1px) 15px 28px/109px 93px}
+.map-hub.selected{border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.map-hub small{color:#b6c8d1}
+.map-hub:active:not(:disabled){transform:translate(-50%,-18%)}
+@media(max-width:760px){
+.masthead>b{font-size:21px}
+#freight{font-size:11px;gap:4px;padding:4px}
+#freight button{font-size:11px;min-height:36px;padding:4px 6px}
+#freight small{width:100%;font-size:10px}
+.map-viewport{height:auto}
+.map-scene{min-width:0;width:100%;height:185px;margin-top:35px}
+.map-hub{min-width:40px;font-size:9px;padding:14px 0 0}
+.map-hub small,.map-label,.map-coordinate{display:none}
+.route-strip{right:5px}
+.route-strip button{flex:1}
+.stat>span{letter-spacing:0;font-size:9px}
+}
