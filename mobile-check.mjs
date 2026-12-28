@@ -92,6 +92,10 @@ try{
   assert.equal(metrics[1],390);
   assert.equal(metrics[2],state.routes.reduce((a,r)=>a+r.count,0).toLocaleString('en-US'));
  }
+ await run("document.querySelector('.era-button').click()");
+ assert.match(await run("document.querySelector('dialog').innerText"),/Stellar capital/);
+ await shoot('milestones');
+ await run("document.querySelector('dialog button').click()");
  await run("document.querySelector('[data-action=zoom]').click()");
  await shoot('zoom');
  await run("document.querySelector('[data-action=zoom]').click();document.querySelector('.fleet-table').parentNode.parentNode.scrollIntoView()");

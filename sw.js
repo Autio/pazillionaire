@@ -1,4 +1,4 @@
-const CACHE='pazillionaire-console-v5';
+const CACHE='pazillionaire-console-v6';
 const ASSETS=['./','./index.html','./style.css','./mobile.css','./zany.css','./flavor.js','./assets/merv-portrait.png','./app.js','./console-app.js','./console.css','./solar.js','./traffic.js','./idle-engine.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pazillionaire-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
