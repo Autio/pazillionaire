@@ -2,3 +2,4 @@ dist/
 *.tar.gz
 node_modules/
 .env*
+mobile-review/

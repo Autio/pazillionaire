@@ -8,7 +8,7 @@ The mobile game has no bankruptcy, daily streaks, required ads, purchases, or ex
 
 ## Progression
 
-Five businesses produce water ice, chips, rare metals, compute cores, and hydrocarbons. Buying ships costs 11.5% more for each additional ship. Route income doubles at 10, 25, 50, 100, 200, and 400 ships. Research and legacy bonuses stack with these multipliers. A free market rush triples delivery speed for 30 seconds and recharges every five minutes. Offline calculations split boosted and regular production correctly.
+Five businesses ship moon cheese, toasters, snacks, predictions and bottled atmosphere. Hull prices grow by 11.5% per ship through the first hundred, then by 0.9% in the orbital yard. Route income doubles at 10, 25, 50, 100, 200, and 400 ships. Research and legacy bonuses stack with these multipliers. A free market rush triples delivery speed for 30 seconds and recharges every five minutes. Offline calculations split boosted and regular production correctly.
 
 Contracts award finite, one-time capital injections. All are available without time pressure. Research improves fleet output, manual dispatches, or delivery speed. Manual dispatch scales with passive income; it does not use an uncapped multiplicative tap-feedback loop.
 
