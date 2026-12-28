@@ -65,7 +65,13 @@ export function dispatchValue(s){return Math.max(4,rate(s)*.2)*(1+s.research.dis
 export function grant(s,amount){if(!Number.isFinite(amount)||amount<0)return;s.cash=Math.min(limit,s.cash+amount);s.earned=Math.min(limit,s.earned+amount);s.lifetime=Math.min(limit,s.lifetime+amount)}
 export function dispatch(s){const value=dispatchValue(s);grant(s,value);s.taps++;return value}
 export function unlocked(s,i){return s.earned>=ROUTES[i].unlock||s.routes[i].count>0}
-export function buyCost(s,i,amount=1){if(!integer(amount,1,10000))return Infinity;const r=ROUTES[i],count=s.routes[i].count;return Math.ceil(r.base*(s.faction==='logistics'?.9:1)*1.115**count*((1.115**amount-1)/.115))}
+export function buyCost(s,i,amount=1){if(!integer(amount,1,10000))return Infinity;const r=ROUTES[i],count=s.routes[i].count;// Orbital yards mass-produce hulls after the first hundred.
+ const early=Math.min(amount,Math.max(0,100-count));
+ const initial=early?1.115**count*(1.115**early-1)/.115:0;
+ const late=amount-early;
+ const yard=late?1.115**100*1.009**Math.max(0,count-100)*(1.009**late-1)/.009:0;
+ return Math.ceil(r.base*(s.faction==='logistics'?.9:1)*(initial+yard));
+}
 export function affordable(s,i){let low=0,high=Math.min(1000,10000-s.routes[i].count);while(low<high){const mid=Math.ceil((low+high)/2);if(buyCost(s,i,mid)<=s.cash)low=mid;else high=mid-1}return low}
 export function buy(s,i,amount=1){if(!integer(i,0,4)||!integer(amount,1,1000)||s.routes[i].count+amount>10000||!unlocked(s,i))return false;const cost=buyCost(s,i,amount);if(cost>s.cash)return false;s.cash-=cost;s.routes[i].count+=amount;return true}
 export function automate(s,i){if(!integer(i,0,4)||!s.routes[i].count||s.routes[i].auto||s.cash<ROUTES[i].manager)return false;s.cash-=ROUTES[i].manager;s.routes[i].auto=true;s.routes[i].running=true;return true}
@@ -78,7 +84,19 @@ export function advance(s,now=Date.now()){
  const raw=(now-s.lastSeen)/1000,seconds=Math.min(raw,offlineCap(s)),end=s.lastSeen+seconds*1000;
  const boostSeconds=Math.max(0,(Math.min(end,s.boostUntil)-s.lastSeen)/1000);const effective=seconds+boostSeconds*2;
  const before=s.cash,deliveries=[];let freight=null;
- s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);const settled=r.auto?cycles:Math.min(1,cycles);if(settled>0){const prior=s.cash;grant(s,settled*payout(s,i));deliveries.push({route:i,cycles:settled,ships:settled*r.count,credits:s.cash-prior,at:now});
+ s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);const settled=r.auto?cycles:Math.min(1,cycles);
+ const waves=waveCount(r);
+ let loads=0,arrivals=0;
+ for(let k=0;k<waves;k++){
+  const phase=k/waves;
+  const trips=r.auto?Math.floor(progress+phase+1e-10)-Math.floor(r.progress+phase+1e-10):settled;
+  loads+=trips*waveSize(r,k);
+  arrivals+=trips;
+ }
+ if(loads){
+  const prior=s.cash;
+  grant(s,payout(s,i)*loads/r.count);
+  deliveries.push({route:i,cycles:settled,arrivals,ships:loads,credits:s.cash-prior,at:now});
  if(s.job?.route===i && (s.job.left-=settled)<=0){
   const cash=s.cash;
   grant(s,s.job.reward);
@@ -111,4 +129,17 @@ export function book(s,i,goal){
 export function dispatchFleet(s){
  s.routes.forEach((_,i)=>launch(s,i));
  return dispatch(s);
+}
+
+// One route cycle is one freight trip. Its waves settle independently.
+export function waveCount(r){
+ return !r.auto||r.count<10?1:r.count<25?2:r.count<50?4:r.count<100?8:12;
+}
+export function waveSize(r,k){
+ const n=waveCount(r);
+ return Math.floor(r.count/n)+Number(k<r.count%n);
+}
+export function nextWave(r){
+ const n=waveCount(r);
+ return (n-1-Math.floor(r.progress*n+1e-9)+n)%n;
 }
