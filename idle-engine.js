@@ -50,6 +50,7 @@ export function fresh(now=Date.now(),previous=null){
 }
 export function validateSave(s){
  if(!s||s.version!==2||!['cash','earned','lifetime','started','lastSeen','stars','totalStars','prestiges','taps','boostUntil','boostReadyAt'].every(k=>Number.isFinite(s[k])&&s[k]>=0&&s[k]<=limit))return false;
+ if(s.job!=null && (!integer(s.job.route,0,4)||![3,12].includes(s.job.goal)||!integer(s.job.left,1,s.job.goal)||!Number.isFinite(s.job.reward)||s.job.reward<0||s.job.reward>limit))return false;
  if(!FACTIONS.some(f=>f.id===s.faction)||!Array.isArray(s.routes)||s.routes.length!==5||!s.routes.every(r=>integer(r.count,0,10000)&&typeof r.auto==='boolean'&&typeof r.running==='boolean'&&Number.isFinite(r.progress)&&r.progress>=0&&r.progress<1))return false;
  if(!RESEARCH.every(r=>integer(s.research?.[r.id],0,r.max))||!LEGACY.every(r=>integer(s.legacy?.[r.id],0,r.max)))return false;
  if(!Array.isArray(s.claimed)||s.claimed.some(n=>!integer(n,0,CONTRACTS.length-1))||new Set(s.claimed).size!==s.claimed.length)return false;
@@ -76,9 +77,16 @@ export function advance(s,now=Date.now()){
  if(!Number.isFinite(now)||now<=s.lastSeen)return {seconds:0,earned:0,capped:false,deliveries:[]};
  const raw=(now-s.lastSeen)/1000,seconds=Math.min(raw,offlineCap(s)),end=s.lastSeen+seconds*1000;
  const boostSeconds=Math.max(0,(Math.min(end,s.boostUntil)-s.lastSeen)/1000);const effective=seconds+boostSeconds*2;
- const before=s.cash,deliveries=[];
- s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);const settled=r.auto?cycles:Math.min(1,cycles);if(settled>0){const prior=s.cash;grant(s,settled*payout(s,i));deliveries.push({route:i,cycles:settled,ships:settled*r.count,credits:s.cash-prior,at:now})}if(r.auto)r.progress=Math.max(0,progress-cycles);else if(cycles>0){r.progress=0;r.running=false}else r.progress=progress});
- s.lastSeen=now;return {seconds,earned:s.cash-before,capped:raw>seconds,deliveries};
+ const before=s.cash,deliveries=[];let freight=null;
+ s.routes.forEach((r,i)=>{if(!r.count||!r.running)return;const progress=r.progress+effective/duration(s,i);const cycles=Math.floor(progress+1e-10);const settled=r.auto?cycles:Math.min(1,cycles);if(settled>0){const prior=s.cash;grant(s,settled*payout(s,i));deliveries.push({route:i,cycles:settled,ships:settled*r.count,credits:s.cash-prior,at:now});
+ if(s.job?.route===i && (s.job.left-=settled)<=0){
+  const cash=s.cash;
+  grant(s,s.job.reward);
+  freight={route:i,credits:s.cash-cash,goal:s.job.goal};
+  s.job=null;
+ }
+ }if(r.auto)r.progress=Math.max(0,progress-cycles);else if(cycles>0){r.progress=0;r.running=false}else r.progress=progress});
+ s.lastSeen=now;return {seconds,earned:s.cash-before,capped:raw>seconds,deliveries,...(freight?{freight}:{})};
 }
 export function boost(s,now=Date.now()){if(now<s.boostReadyAt)return false;advance(s,now);s.boostUntil=now+30000;s.boostReadyAt=now+300000;return true}
 export function contractProgress(s,c){if(c.type==='taps')return s.taps;if(c.type==='earned')return s.earned;if(c.type==='managers')return s.routes.filter(r=>r.auto).length;return s.routes[ROUTES.findIndex(r=>r.id===c.type)].count}
@@ -89,3 +97,18 @@ export function prestige(s,now=Date.now()){if(!canPrestige(s))return null;const 
 export function legacyCost(s,id){const r=LEGACY.find(r=>r.id===id);return r?r.base*(s.legacy[id]+1):Infinity}
 export function buyLegacy(s,id){const r=LEGACY.find(r=>r.id===id);if(!r||s.legacy[id]>=r.max||s.stars<legacyCost(s,id))return false;s.stars-=legacyCost(s,id);s.legacy[id]++;return true}
 
+
+export function quote(s,i,goal){
+ const base=Math.max(4,payout(s,i));
+ return Math.min(limit,Math.ceil(base*(goal===3?1.5:8)));
+}
+export function book(s,i,goal){
+ if(s.job||![3,12].includes(goal)||!integer(i,0,4)||!s.routes[i].count)return false;
+ s.job={route:i,goal,left:goal,reward:quote(s,i,goal)};
+ launch(s,i);
+ return true;
+}
+export function dispatchFleet(s){
+ s.routes.forEach((_,i)=>launch(s,i));
+ return dispatch(s);
+}
