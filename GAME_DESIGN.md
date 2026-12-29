@@ -16,7 +16,18 @@ At 100 million credits earned in one empire, reincorporation becomes available. 
 
 ## Balance checkpoint
 
-`node balance-sim.mjs` models two dispatches per second for the first ninety seconds, then a reinvestment visit each minute. With its fixed purchasing policy, the first autopilot arrives at 21 seconds, Mars automation at 2 minutes, Ceres at 7, Psyche at 13, Titan at 17, and the first prestige at roughly 22 minutes. These are reproducible simulation results, not measured player behavior or final balance guarantees. Longer breaks intentionally trade progression speed for convenience.
+`node balance-sim.mjs` models two dispatches per second for the first ninety seconds, then a reinvestment visit each minute. The top-level milestones and snapshots describe the original player. The times below come from a fixed purchasing policy. Actual players may progress at different rates.
+
+The same command reports a second run under `freight`. It uses fleet dispatch for each tap and books the highest automated route (Luna until then) whenever a visit finds no open order. Orders require three cycles during the opening and twelve thereafter. Both runs launch idle routes on each visit and skip market rushes.
+
+| Milestone | Baseline (min:sec) | With freight (min:sec) |
+| --- | ---: | ---: |
+| Luna autopilot | 0:21 | 0:20 |
+| Mars autopilot | 2:00 | 2:00 |
+| Ceres autopilot | 7:00 | 6:00 |
+| Psyche autopilot | 13:00 | 11:00 |
+| Titan autopilot | 17:00 | 16:00 |
+| First prestige available | 22:32 | 21:21 |
 
 Future playtesting should assess first-session clarity, whether each purchase feels worthwhile, prestige pacing over several empires, and actual touch ergonomics on iOS and Android. Do not present the game as proven to have perfect balance.
 
