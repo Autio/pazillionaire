@@ -8,6 +8,32 @@ test('manual routes pay once while automated routes repeat',()=>{const manual=E.
 test('many small ticks and one offline tick give the same result including a boost boundary',()=>{const a=automated(),b=structuredClone(a);E.boost(a,0);E.boost(b,0);for(let t=200;t<=60000;t+=200)E.advance(a,t);E.advance(b,60000);assert.ok(Math.abs(a.earned-b.earned)<1e-6);assert.ok(Math.abs(a.routes[0].progress-b.routes[0].progress)<1e-6);assert.ok(Math.abs(b.earned-36)<1e-8)});
 test('offline earnings cap once and cannot be collected twice',()=>{const s=automated();const result=E.advance(s,24*3600*1000);assert.equal(result.seconds,4*3600);assert.equal(result.capped,true);assert.ok(Math.abs(result.earned-4*3600*.3)<1e-8);assert.equal(E.advance(s,24*3600*1000).earned,0);assert.ok(Math.abs(E.advance(s,24*3600*1000+3000).earned-.9)<1e-8)});
 test('clock rollback cannot mint credits or move the save timestamp backwards',()=>{const s=automated();E.advance(s,60000);const before=structuredClone(s);assert.equal(E.advance(s,1000).earned,0);assert.deepEqual(s,before)});
+test('prestige during clock rollback cannot replay settled time for a new freight order',()=>{
+ const s=E.fresh(0);
+ E.grant(s,100000000);
+ const second=E.prestige(s,1000);
+ assert.equal(second.started,1000);
+ assert.ok(E.buyLegacy(second,'seed')); // Enough starting cash to automate immediately next empire.
+ E.grant(second,100000000);
+ assert.ok(E.automate(second,0));
+ E.advance(second,61000);
+ assert.ok(E.book(second,0,12));
+
+ E.advance(second,1000); // The clock moved back a minute before reincorporation.
+ const third=E.prestige(second,1000);
+ assert.ok(!third.job);
+ assert.ok(E.automate(third,0));
+ assert.ok(E.book(third,0,3));
+ const loaded=JSON.parse(JSON.stringify(third));
+ assert.ok(E.validateSave(loaded));
+ assert.equal(E.advance(loaded,61000).earned,0);
+ assert.deepEqual(loaded,third);
+ assert.equal(loaded.started,61000);
+ assert.equal(loaded.lastSeen,61000);
+ assert.equal(E.advance(loaded,69999).freight,undefined);
+ assert.equal(E.advance(loaded,70000).freight.credits,third.job.reward);
+ assert.equal(E.advance(loaded,79000).freight,undefined);
+});
 test('boost cannot stack or be restarted before cooldown',()=>{const s=automated();assert.ok(E.boost(s,0));assert.equal(E.boost(s,1000),false);E.advance(s,30000);assert.ok(Math.abs(s.earned-27)<1e-8);E.advance(s,60000);assert.ok(Math.abs(s.earned-36)<1e-8);assert.ok(E.boost(s,300000))});
 test('milestone and research bonuses multiply production',()=>{const s=automated();s.routes[0].count=10;assert.equal(E.rate(s),6);assert.ok(E.research(s,'logistics'));assert.equal(E.rate(s),12);assert.equal(E.milestone(25),4);assert.equal(E.milestone(50),8)});
 test('speed research preserves per-delivery value and raises income rate',()=>{const s=automated(),before=E.payout(s,0);assert.ok(E.research(s,'engines'));assert.equal(E.payout(s,0),before);assert.ok(E.rate(s)>.3)});
