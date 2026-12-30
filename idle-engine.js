@@ -111,7 +111,12 @@ export function contractProgress(s,c){if(c.type==='taps')return s.taps;if(c.type
 export function claim(s,index){if(!integer(index,0,CONTRACTS.length-1)||s.claimed.includes(index)||contractProgress(s,CONTRACTS[index])<CONTRACTS[index].target)return false;s.claimed.push(index);grant(s,CONTRACTS[index].reward);return true}
 export function prestigeGain(s){return Math.floor(Math.sqrt(s.earned/1000000))}
 export function canPrestige(s){return s.earned>=100000000}
-export function prestige(s,now=Date.now()){if(!canPrestige(s))return null;const gain=prestigeGain(s);return fresh(now,{...s,stars:s.stars+gain,totalStars:s.totalStars+gain,prestiges:s.prestiges+1})}
+export function prestige(s,now=Date.now()){
+ if(!canPrestige(s))return null;
+ const gain=prestigeGain(s);
+ // A clock rollback must not let the next empire earn time already settled.
+ return fresh(Math.max(now,s.lastSeen),{...s,stars:s.stars+gain,totalStars:s.totalStars+gain,prestiges:s.prestiges+1});
+}
 export function legacyCost(s,id){const r=LEGACY.find(r=>r.id===id);return r?r.base*(s.legacy[id]+1):Infinity}
 export function buyLegacy(s,id){const r=LEGACY.find(r=>r.id===id);if(!r||s.legacy[id]>=r.max||s.stars<legacyCost(s,id))return false;s.stars-=legacyCost(s,id);s.legacy[id]++;return true}
 
