@@ -7,7 +7,20 @@ const $=q=>document.querySelector(q);
 const $$=q=>[...document.querySelectorAll(q)];
 const SHORT=['LUN','MAR','CER','PSY','TIT'];
 let s,notice='';
-try{const raw=localStorage.getItem(E.SAVE_KEY);if(raw){s=JSON.parse(raw);if(!E.validateSave(s))throw Error('invalid')}}catch{try{s=JSON.parse(localStorage.getItem(E.SAVE_KEY+'.backup'));if(!E.validateSave(s))throw Error();notice='Backup recovered.'}catch{s=null;notice='Save unavailable. Import a backup from SETUP.'}}
+// Check both slots before the initial save can overwrite a recoverable backup.
+for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null)continue;
+  const candidate=JSON.parse(raw);
+  if(E.validateSave(candidate)){
+   s=candidate;
+   notice=key===E.SAVE_KEY?'':'Backup recovered.';
+   break;
+  }
+ }catch{/* Storage may be unavailable or the saved JSON may be incomplete. */}
+ notice='Save unavailable. Import a backup from SETUP.';
+}
 s??=E.fresh();
 let selected=0,view='ops',batch='1',mapVisible=true,bulletin=0,ready=false,readOnly=false,modal=null,pendingImport=null,dirty=false,saveOK=true,installPrompt=null;
 bulletin=Math.floor(Math.max(0,s.lastSeen-s.started)/300000)%BULLETINS.length;

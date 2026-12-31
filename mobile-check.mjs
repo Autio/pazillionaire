@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import assert from 'node:assert/strict';
+import * as E from './idle-engine.js';
 const out='mobile-review/'+(process.argv[2]||'final');
 await mkdir(out,{recursive:true});
 const profile=await mkdtemp(join(tmpdir(),'pazi-mobile-'));
@@ -76,6 +77,32 @@ try{
   }
   return saves;
  })()`);
+ // A missing or empty primary must not cause the first autosave to erase the backup.
+ const backup=E.fresh(0);
+ backup.cash=600;
+ assert.ok(E.automate(backup,0));
+ assert.ok(E.book(backup,0,3));
+ E.advance(backup,6000);
+ const recovered=structuredClone(backup);
+ assert.equal(E.advance(recovered,9000).freight.credits,6);
+ for(const primary of [null,'','{']){
+  const seed=`
+   const key='${E.SAVE_KEY}', primary=${JSON.stringify(primary)};
+   localStorage.setItem(key+'.backup',${JSON.stringify(JSON.stringify(backup))});
+   if(primary===null)localStorage.removeItem(key);
+   else localStorage.setItem(key,primary);`;
+  for(const first of [true,false]){
+   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:'Date.now=()=>9000;'+(first?seed:'')});
+   await send('Page.navigate',{url:root});
+   await wait(320);
+   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+   assert.equal(await run("document.querySelector('#feedback').textContent"),first?'Backup recovered.':'');
+   assert.equal(await run("document.querySelectorAll('.log-freight').length"),first?1:0);
+   for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+    assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),recovered);
+   }
+  }
+ }
  for(const [sec,state] of Object.entries(saves)){
   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`Date.now=()=>${state.lastSeen}; localStorage.setItem('pazillionaire.idle.v1',${JSON.stringify(JSON.stringify(state))})`});
   await send('Page.navigate',{url:root+'?sec='+sec});
