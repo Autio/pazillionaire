@@ -103,6 +103,29 @@ try{
    }
   }
  }
+ // The previous owner saves a final dispatch just before this tab gets the lock.
+ const latest=structuredClone(recovered);
+ E.dispatchFleet(latest);
+ latest.onboarded=true;
+ const {identifier:handoff}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  Date.now=()=>9000;
+  localStorage.setItem('${E.SAVE_KEY}',${JSON.stringify(JSON.stringify(recovered))});
+  const request=navigator.locks.request.bind(navigator.locks);
+  navigator.locks.request=(name,options,callback)=>request(name,options,lock=>{
+   if(lock && name==='${E.SAVE_KEY}'){
+    const raw=${JSON.stringify(JSON.stringify(latest))};
+    localStorage.setItem(name,raw);
+    localStorage.setItem(name+'.backup',raw);
+   }
+   return callback(lock);
+  });`});
+ await send('Page.navigate',{url:root+'?handoff'});
+ await wait(320);
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:handoff});
+ assert.equal(await run("document.querySelector('#dispatch-button').disabled"),false);
+ for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+  assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),latest);
+ }
  for(const [sec,state] of Object.entries(saves)){
   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`Date.now=()=>${state.lastSeen}; localStorage.setItem('pazillionaire.idle.v1',${JSON.stringify(JSON.stringify(state))})`});
   await send('Page.navigate',{url:root+'?sec='+sec});

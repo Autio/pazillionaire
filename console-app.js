@@ -6,6 +6,18 @@ import {HUBS,traffic,marginalRate,settlementEta} from './traffic.js';
 const $=q=>document.querySelector(q);
 const $$=q=>[...document.querySelectorAll(q)];
 const SHORT=['LUN','MAR','CER','PSY','TIT'];
+// Wait for ownership before reading either slot. The outgoing tab can still
+// save on pagehide while the lock request is in flight.
+let readOnly=false;
+if('locks' in navigator){
+ await new Promise(proceed=>{
+  navigator.locks.request(E.SAVE_KEY,{ifAvailable:true},async lock=>{
+   readOnly=!lock;
+   proceed();
+   if(lock)await new Promise(()=>{}); // Hold until the tab closes.
+  }).catch(()=>proceed());
+ });
+}
 let s,notice='';
 // Check both slots before the initial save can overwrite a recoverable backup.
 for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
@@ -22,7 +34,7 @@ for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
  notice='Save unavailable. Import a backup from SETUP.';
 }
 s??=E.fresh();
-let selected=0,view='ops',batch='1',mapVisible=true,bulletin=0,ready=false,readOnly=false,modal=null,pendingImport=null,dirty=false,saveOK=true,installPrompt=null;
+let selected=0,view='ops',batch='1',mapVisible=true,bulletin=0,ready=false,modal=null,pendingImport=null,dirty=false,saveOK=true,installPrompt=null;
 bulletin=Math.floor(Math.max(0,s.lastSeen-s.started)/300000)%BULLETINS.length;
 let lastTap=0,lastSave=0,lastFlash=0,lastFrame=0,ledgerDirty=true,rendering=false;
 let ledger=[],settled=0,delivered=0,sessionRevenue=0;
@@ -157,5 +169,16 @@ document.addEventListener('cancel',()=>{modal=null},true);
 document.addEventListener('visibilitychange',()=>{if(!ready||readOnly)return;const report=tick();save(true);if(!document.hidden){update();if(report.seconds>=60&&report.earned>0&&!modal)showDialog('offline',report)}});
 window.addEventListener('pagehide',()=>{tick();save(true)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-async function start(){if('locks' in navigator){let proceed;const gate=new Promise(resolve=>proceed=resolve);navigator.locks.request(E.SAVE_KEY,{ifAvailable:true},async lock=>{readOnly=!lock;proceed();if(lock)await new Promise(()=>{})}).catch(()=>proceed());await gate}ready=true;const report=tick();render();save(true);if(report.seconds>=60&&report.earned>0)showDialog('offline',report);if(notice)feedback(notice);setInterval(()=>{if(document.hidden||readOnly)return;tick();update()},200);setInterval(()=>save(),4000);requestAnimationFrame(animationFrame);if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+function start(){
+ ready=true;
+ const report=tick();
+ render();
+ save(true);
+ if(report.seconds>=60&&report.earned>0)showDialog('offline',report);
+ if(notice)feedback(notice);
+ setInterval(()=>{if(document.hidden||readOnly)return;tick();update()},200);
+ setInterval(()=>save(),4000);
+ requestAnimationFrame(animationFrame);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
 start();
