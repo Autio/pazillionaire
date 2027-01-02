@@ -51,7 +51,22 @@ function quantity(i=selected){if(batch==='max')return Math.max(1,E.affordable(s,
 const potential=i=>E.payout(s,i)/E.duration(s,i);
 const nextMilestone=i=>E.MILESTONES.find(n=>n>s.routes[i].count);
 function preferences(){try{localStorage.setItem('pazillionaire.console',JSON.stringify({selected,batch,map:mapVisible}))}catch{}}
-function save(force=false){if(!ready||readOnly||(!dirty&&!force))return;try{const raw=JSON.stringify(s);localStorage.setItem(E.SAVE_KEY,raw);if(force||Date.now()-lastSave>60000){localStorage.setItem(E.SAVE_KEY+'.backup',raw);lastSave=Date.now()}dirty=false;saveOK=true}catch{saveOK=false}setText('save-state',saveOK?'SAVE OK':'SAVE FAILED · EXPORT BACKUP')}
+function save(force=false){
+ // After a failed write, retry both slots even if nothing else changed.
+ const fullSave=force||!saveOK;
+ if(!ready||readOnly||(!dirty&&!fullSave))return;
+ try{
+  const raw=JSON.stringify(s);
+  localStorage.setItem(E.SAVE_KEY,raw);
+  if(fullSave||Date.now()-lastSave>60000){
+   localStorage.setItem(E.SAVE_KEY+'.backup',raw);
+   lastSave=Date.now();
+  }
+  dirty=false;
+  saveOK=true;
+ }catch{saveOK=false}
+ setText('save-state',saveOK?'SAVE OK':'SAVE FAILED · EXPORT BACKUP');
+}
 function setText(id,text){const el=document.getElementById(id);if(el&&el.textContent!==String(text))el.textContent=text}
 function addLog(kind,text,value=0,route=-1){ledger.unshift({kind,text,value,route,time:Date.now()});ledger.length=Math.min(80,ledger.length);ledgerDirty=true}
 function flash(key,el,kind='credit'){const now=performance.now();if(!el||reduce()||s.settings.flashes===false||now-(flashTimes.get(key)??-1000)<500)return;flashTimes.set(key,now);el.classList.remove('flash-credit','flash-buy');void el.offsetWidth;el.classList.add('flash-'+kind);setTimeout(()=>el.classList.remove('flash-'+kind),480)}

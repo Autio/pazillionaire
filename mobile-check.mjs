@@ -126,6 +126,38 @@ try{
  for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
   assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),latest);
  }
+ // A purchase forces both writes. Drive the real autosave callback before
+ // the next scheduled backup, first with storage still full and then freed.
+ const purchased=structuredClone(recovered);
+ assert.ok(E.buy(purchased,0));
+ for(const blocked of [E.SAVE_KEY+'.backup',E.SAVE_KEY]){
+  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+   Date.now=()=>6000;
+   localStorage.setItem('${E.SAVE_KEY}',${JSON.stringify(JSON.stringify(backup))});
+   const interval=window.setInterval;
+   window.setInterval=(fn,ms)=>ms===4000?(window.autosave=fn):interval(fn,ms);
+   const write=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key===window.blocked)throw new DOMException('Full','QuotaExceededError');
+    return write.call(this,key,value);
+   };`});
+  await send('Page.navigate',{url:root+'?retry='+blocked});
+  await wait(320);
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  const status=()=>run("document.querySelector('#save-state').textContent");
+  await run(`window.blocked='${blocked}';Date.now=()=>9000;
+   document.querySelector('[data-row="0"] .buy-cell').click()`);
+  assert.match(await status(),/SAVE FAILED/);
+  await run('window.autosave()');
+  assert.match(await status(),/SAVE FAILED/);
+  assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${blocked}'))`),backup);
+  await run('window.blocked=null;window.autosave()');
+  assert.equal(await status(),'SAVE OK');
+  for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+   assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),purchased);
+  }
+  assert.equal(await run("document.querySelectorAll('.log-freight').length"),1);
+ }
  for(const [sec,state] of Object.entries(saves)){
   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`Date.now=()=>${state.lastSeen}; localStorage.setItem('pazillionaire.idle.v1',${JSON.stringify(JSON.stringify(state))})`});
   await send('Page.navigate',{url:root+'?sec='+sec});
