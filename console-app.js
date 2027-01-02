@@ -6,10 +6,35 @@ import {HUBS,traffic,marginalRate,settlementEta} from './traffic.js';
 const $=q=>document.querySelector(q);
 const $$=q=>[...document.querySelectorAll(q)];
 const SHORT=['LUN','MAR','CER','PSY','TIT'];
+// Wait for ownership before reading either slot. The outgoing tab can still
+// save on pagehide while the lock request is in flight.
+let readOnly=false;
+if('locks' in navigator){
+ await new Promise(proceed=>{
+  navigator.locks.request(E.SAVE_KEY,{ifAvailable:true},async lock=>{
+   readOnly=!lock;
+   proceed();
+   if(lock)await new Promise(()=>{}); // Hold until the tab closes.
+  }).catch(()=>proceed());
+ });
+}
 let s,notice='';
-try{const raw=localStorage.getItem(E.SAVE_KEY);if(raw){s=JSON.parse(raw);if(!E.validateSave(s))throw Error('invalid')}}catch{try{s=JSON.parse(localStorage.getItem(E.SAVE_KEY+'.backup'));if(!E.validateSave(s))throw Error();notice='Backup recovered.'}catch{s=null;notice='Save unavailable. Import a backup from SETUP.'}}
+// Check both slots before the initial save can overwrite a recoverable backup.
+for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null)continue;
+  const candidate=JSON.parse(raw);
+  if(E.validateSave(candidate)){
+   s=candidate;
+   notice=key===E.SAVE_KEY?'':'Backup recovered.';
+   break;
+  }
+ }catch{/* Storage may be unavailable or the saved JSON may be incomplete. */}
+ notice='Save unavailable. Import a backup from SETUP.';
+}
 s??=E.fresh();
-let selected=0,view='ops',batch='1',mapVisible=true,bulletin=0,ready=false,readOnly=false,modal=null,pendingImport=null,dirty=false,saveOK=true,installPrompt=null;
+let selected=0,view='ops',batch='1',mapVisible=true,bulletin=0,ready=false,modal=null,pendingImport=null,dirty=false,saveOK=true,installPrompt=null;
 bulletin=Math.floor(Math.max(0,s.lastSeen-s.started)/300000)%BULLETINS.length;
 let lastTap=0,lastSave=0,lastFlash=0,lastFrame=0,ledgerDirty=true,rendering=false;
 let ledger=[],settled=0,delivered=0,sessionRevenue=0;
@@ -26,7 +51,22 @@ function quantity(i=selected){if(batch==='max')return Math.max(1,E.affordable(s,
 const potential=i=>E.payout(s,i)/E.duration(s,i);
 const nextMilestone=i=>E.MILESTONES.find(n=>n>s.routes[i].count);
 function preferences(){try{localStorage.setItem('pazillionaire.console',JSON.stringify({selected,batch,map:mapVisible}))}catch{}}
-function save(force=false){if(!ready||readOnly||(!dirty&&!force))return;try{const raw=JSON.stringify(s);localStorage.setItem(E.SAVE_KEY,raw);if(force||Date.now()-lastSave>60000){localStorage.setItem(E.SAVE_KEY+'.backup',raw);lastSave=Date.now()}dirty=false;saveOK=true}catch{saveOK=false}setText('save-state',saveOK?'SAVE OK':'SAVE FAILED · EXPORT BACKUP')}
+function save(force=false){
+ // After a failed write, retry both slots even if nothing else changed.
+ const fullSave=force||!saveOK;
+ if(!ready||readOnly||(!dirty&&!fullSave))return;
+ try{
+  const raw=JSON.stringify(s);
+  localStorage.setItem(E.SAVE_KEY,raw);
+  if(fullSave||Date.now()-lastSave>60000){
+   localStorage.setItem(E.SAVE_KEY+'.backup',raw);
+   lastSave=Date.now();
+  }
+  dirty=false;
+  saveOK=true;
+ }catch{saveOK=false}
+ setText('save-state',saveOK?'SAVE OK':'SAVE FAILED · EXPORT BACKUP');
+}
 function setText(id,text){const el=document.getElementById(id);if(el&&el.textContent!==String(text))el.textContent=text}
 function addLog(kind,text,value=0,route=-1){ledger.unshift({kind,text,value,route,time:Date.now()});ledger.length=Math.min(80,ledger.length);ledgerDirty=true}
 function flash(key,el,kind='credit'){const now=performance.now();if(!el||reduce()||s.settings.flashes===false||now-(flashTimes.get(key)??-1000)<500)return;flashTimes.set(key,now);el.classList.remove('flash-credit','flash-buy');void el.offsetWidth;el.classList.add('flash-'+kind);setTimeout(()=>el.classList.remove('flash-'+kind),480)}
@@ -144,5 +184,16 @@ document.addEventListener('cancel',()=>{modal=null},true);
 document.addEventListener('visibilitychange',()=>{if(!ready||readOnly)return;const report=tick();save(true);if(!document.hidden){update();if(report.seconds>=60&&report.earned>0&&!modal)showDialog('offline',report)}});
 window.addEventListener('pagehide',()=>{tick();save(true)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-async function start(){if('locks' in navigator){let proceed;const gate=new Promise(resolve=>proceed=resolve);navigator.locks.request(E.SAVE_KEY,{ifAvailable:true},async lock=>{readOnly=!lock;proceed();if(lock)await new Promise(()=>{})}).catch(()=>proceed());await gate}ready=true;const report=tick();render();save(true);if(report.seconds>=60&&report.earned>0)showDialog('offline',report);if(notice)feedback(notice);setInterval(()=>{if(document.hidden||readOnly)return;tick();update()},200);setInterval(()=>save(),4000);requestAnimationFrame(animationFrame);if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+function start(){
+ ready=true;
+ const report=tick();
+ render();
+ save(true);
+ if(report.seconds>=60&&report.earned>0)showDialog('offline',report);
+ if(notice)feedback(notice);
+ setInterval(()=>{if(document.hidden||readOnly)return;tick();update()},200);
+ setInterval(()=>save(),4000);
+ requestAnimationFrame(animationFrame);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
 start();

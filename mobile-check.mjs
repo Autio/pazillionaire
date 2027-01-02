@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import assert from 'node:assert/strict';
+import * as E from './idle-engine.js';
 const out='mobile-review/'+(process.argv[2]||'final');
 await mkdir(out,{recursive:true});
 const profile=await mkdtemp(join(tmpdir(),'pazi-mobile-'));
@@ -76,6 +77,87 @@ try{
   }
   return saves;
  })()`);
+ // A missing or empty primary must not cause the first autosave to erase the backup.
+ const backup=E.fresh(0);
+ backup.cash=600;
+ assert.ok(E.automate(backup,0));
+ assert.ok(E.book(backup,0,3));
+ E.advance(backup,6000);
+ const recovered=structuredClone(backup);
+ assert.equal(E.advance(recovered,9000).freight.credits,6);
+ for(const primary of [null,'','{']){
+  const seed=`
+   const key='${E.SAVE_KEY}', primary=${JSON.stringify(primary)};
+   localStorage.setItem(key+'.backup',${JSON.stringify(JSON.stringify(backup))});
+   if(primary===null)localStorage.removeItem(key);
+   else localStorage.setItem(key,primary);`;
+  for(const first of [true,false]){
+   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:'Date.now=()=>9000;'+(first?seed:'')});
+   await send('Page.navigate',{url:root});
+   await wait(320);
+   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+   assert.equal(await run("document.querySelector('#feedback').textContent"),first?'Backup recovered.':'');
+   assert.equal(await run("document.querySelectorAll('.log-freight').length"),first?1:0);
+   for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+    assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),recovered);
+   }
+  }
+ }
+ // The previous owner saves a final dispatch just before this tab gets the lock.
+ const latest=structuredClone(recovered);
+ E.dispatchFleet(latest);
+ latest.onboarded=true;
+ const {identifier:handoff}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  Date.now=()=>9000;
+  localStorage.setItem('${E.SAVE_KEY}',${JSON.stringify(JSON.stringify(recovered))});
+  const request=navigator.locks.request.bind(navigator.locks);
+  navigator.locks.request=(name,options,callback)=>request(name,options,lock=>{
+   if(lock && name==='${E.SAVE_KEY}'){
+    const raw=${JSON.stringify(JSON.stringify(latest))};
+    localStorage.setItem(name,raw);
+    localStorage.setItem(name+'.backup',raw);
+   }
+   return callback(lock);
+  });`});
+ await send('Page.navigate',{url:root+'?handoff'});
+ await wait(320);
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:handoff});
+ assert.equal(await run("document.querySelector('#dispatch-button').disabled"),false);
+ for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+  assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),latest);
+ }
+ // A purchase forces both writes. Drive the real autosave callback before
+ // the next scheduled backup, first with storage still full and then freed.
+ const purchased=structuredClone(recovered);
+ assert.ok(E.buy(purchased,0));
+ for(const blocked of [E.SAVE_KEY+'.backup',E.SAVE_KEY]){
+  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+   Date.now=()=>6000;
+   localStorage.setItem('${E.SAVE_KEY}',${JSON.stringify(JSON.stringify(backup))});
+   const interval=window.setInterval;
+   window.setInterval=(fn,ms)=>ms===4000?(window.autosave=fn):interval(fn,ms);
+   const write=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key===window.blocked)throw new DOMException('Full','QuotaExceededError');
+    return write.call(this,key,value);
+   };`});
+  await send('Page.navigate',{url:root+'?retry='+blocked});
+  await wait(320);
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  const status=()=>run("document.querySelector('#save-state').textContent");
+  await run(`window.blocked='${blocked}';Date.now=()=>9000;
+   document.querySelector('[data-row="0"] .buy-cell').click()`);
+  assert.match(await status(),/SAVE FAILED/);
+  await run('window.autosave()');
+  assert.match(await status(),/SAVE FAILED/);
+  assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${blocked}'))`),backup);
+  await run('window.blocked=null;window.autosave()');
+  assert.equal(await status(),'SAVE OK');
+  for(const key of [E.SAVE_KEY,E.SAVE_KEY+'.backup']){
+   assert.deepEqual(await run(`JSON.parse(localStorage.getItem('${key}'))`),purchased);
+  }
+  assert.equal(await run("document.querySelectorAll('.log-freight').length"),1);
+ }
  for(const [sec,state] of Object.entries(saves)){
   const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`Date.now=()=>${state.lastSeen}; localStorage.setItem('pazillionaire.idle.v1',${JSON.stringify(JSON.stringify(state))})`});
   await send('Page.navigate',{url:root+'?sec='+sec});
